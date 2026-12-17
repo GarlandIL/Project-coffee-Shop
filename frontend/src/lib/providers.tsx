@@ -15,6 +15,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
             staleTime: 15_000,
             refetchOnWindowFocus: false,
             retry: 1,
+            networkMode: "always",
+          },
+          mutations: {
+            networkMode: "always",
           },
         },
       })

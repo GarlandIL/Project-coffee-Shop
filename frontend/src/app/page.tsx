@@ -4,7 +4,7 @@ import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowDown, Flame, Plus, Search, Snowflake } from "lucide-react";
+import { ArrowDown, ArrowRight, Flame, Plus, Search, Snowflake } from "lucide-react";
 import { toast } from "sonner";
 import type { Drink, DrinkCategory, DrinkTemperature } from "@/types";
 import { fetchDrinks } from "@/lib/api";
@@ -356,7 +356,7 @@ function MenuContent() {
 
                 <div className="px-5 py-3.5 border-t border-[#281E17] flex items-center justify-between text-xs font-medium text-[#B5A494] group-hover:text-[#DFB87C] transition-colors">
                   <span>Customize Pour</span>
-                  <span className="transition-transform group-hover:translate-x-0.5">→</span>
+                  <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
                 </div>
               </article>
             ))}

@@ -195,11 +195,11 @@ export function DrinkStudioModal({ open, drink, onClose }: DrinkStudioModalProps
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-5xl max-h-[92vh] flex flex-col border border-[#2B2722] bg-[#161412] text-[#F4EFE6] shadow-2xl animate-modal-in overflow-hidden">
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2B2722] bg-[#11100E]">
+      <div className="w-full max-w-5xl max-h-[92vh] flex flex-col rounded-2xl border border-[#30241C] bg-[#18120E] text-[#F4ECE2] shadow-2xl animate-modal-in overflow-hidden">
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#2A1F18] bg-[#140F0C]">
           <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.22em] text-[#C89B6E]">
-              Menu &amp; Recipe Workbench
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C89B5B]">
+              Menu &amp; Recipe Studio
             </p>
             <h2 id="studio-modal-title" className="font-serif text-xl font-semibold mt-0.5">
               {isEditing ? `Edit: ${drink?.title}` : "Create Signature Drink"}
@@ -386,7 +386,7 @@ export function DrinkStudioModal({ open, drink, onClose }: DrinkStudioModalProps
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#9A9085]">
-                  Recipe Components (Bottom → Top)
+                  Recipe Components (Bottom to Top)
                 </span>
                 <button
                   type="button"
@@ -499,7 +499,7 @@ export function DrinkStudioModal({ open, drink, onClose }: DrinkStudioModalProps
               type="submit"
               form="drink-studio-form"
               disabled={saveMutation.isPending}
-              className="bg-[#F4EFE6] text-[#11100E] px-5 py-2 font-mono text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-[#E5DCCF] disabled:opacity-60 cursor-pointer"
+              className="rounded-lg bg-[#C89B5B] text-[#120D0A] px-5 py-2 text-xs font-semibold hover:bg-[#DFB87C] disabled:opacity-60 cursor-pointer"
             >
               {saveMutation.isPending
                 ? "Saving..."

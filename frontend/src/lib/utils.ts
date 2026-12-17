@@ -16,8 +16,12 @@ export function formatPrice(cents: number): string {
 export function formatElapsedTimer(isoDate: string, nowMs: number): string {
   const created = new Date(isoDate).getTime();
   const totalSec = Math.max(0, Math.floor((nowMs - created) / 1000));
-  const mins = Math.floor(totalSec / 60);
+  const hours = Math.floor(totalSec / 3600);
+  const mins = Math.floor((totalSec % 3600) / 60);
   const secs = totalSec % 60;
+  if (hours > 0) {
+    return `${hours}h ${String(mins).padStart(2, "0")}m`;
+  }
   return `${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
 }
 

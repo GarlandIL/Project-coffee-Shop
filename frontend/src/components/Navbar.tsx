@@ -100,7 +100,7 @@ export function Navbar({ onSelectDrink }: { onSelectDrink?: (drink: Drink) => vo
             >
               <ShoppingBag className="h-3.5 w-3.5 text-[#C89B5B]" />
               <span className="hidden sm:inline">Order Bag</span>
-              <span className="font-mono text-[11px] bg-[#C89B5B] text-[#120D0A] font-semibold px-1.5 py-0.2 rounded-sm min-w-[20px] text-center">
+              <span className="font-mono text-[11px] bg-[#C89B5B] text-[#120D0A] font-semibold px-1.5 py-0.5 rounded-sm min-w-[20px] text-center">
                 {itemCount}
               </span>
             </button>
@@ -144,6 +144,34 @@ export function Navbar({ onSelectDrink }: { onSelectDrink?: (drink: Drink) => vo
             )}
           </div>
         </div>
+
+        <nav
+          className="flex md:hidden items-center justify-center gap-6 border-t border-[#221913] px-5 py-2 text-xs"
+          aria-label="Mobile navigation"
+        >
+          <Link
+            href="/#menu"
+            className={cn(
+              pathname === "/" ? "text-[#DFB87C] font-medium" : "text-[#A79686]"
+            )}
+          >
+            Menu
+          </Link>
+          <Link
+            href="/track"
+            className={cn(
+              pathname === "/track" ? "text-[#DFB87C] font-medium" : "text-[#A79686]"
+            )}
+          >
+            Track Order
+          </Link>
+          {isStaff && (
+            <Link href="/workspace" className="inline-flex items-center gap-1 text-[#DFB87C] font-medium">
+              Bar Workspace
+              <ArrowUpRight className="h-3 w-3" />
+            </Link>
+          )}
+        </nav>
       </header>
 
       <BagDrawer />

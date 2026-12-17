@@ -71,11 +71,11 @@ export default function LoginPage() {
           <div className="relative z-10 space-y-2 border-t border-white/15 pt-5 text-xs text-[#CBBBA9]">
             <p className="flex items-center gap-2 font-medium text-[#DFB87C]">
               <Lock className="h-3.5 w-3.5" />
-              Signed JWT · Role-Based Access
+              Staff &amp; Member Portal
             </p>
             <p className="leading-relaxed opacity-85">
-              Baristas and managers sign in here to enter the live Kitchen Display System, house
-              recipe book, and menu studio.
+              Baristas and managers sign in here to enter the bar display, house recipe book, and
+              menu studio.
             </p>
           </div>
         </div>
@@ -244,7 +244,7 @@ export default function LoginPage() {
                   manager@roastcraft.co
                 </span>
                 <span className="block text-[10px] text-[#C89B5B] mt-1">
-                  Full RBAC · Menu Studio + Analytics
+                  Menu Studio + Sales Overview
                 </span>
               </button>
             </div>

@@ -45,9 +45,6 @@ export function BagDrawer() {
 
   if (!bagOpen) return null;
 
-  const taxCents = Math.round(subtotalCents * 0.0825);
-  const grandTotalCents = subtotalCents + taxCents;
-
   const handleCheckout = async (e: React.FormEvent) => {
     e.preventDefault();
     const trimmed = customerName.trim();
@@ -165,8 +162,9 @@ export function BagDrawer() {
                       </span>
                     </div>
                     <p className="text-[11px] capitalize text-[#9C8B7B] mt-1">
-                      {item.size} · {item.temperature} · {item.milk} milk · {item.espresso_shots}{" "}
-                      shots
+                      {item.size} · {item.temperature} ·{" "}
+                      {item.milk === "none" ? "No milk" : `${item.milk} milk`} ·{" "}
+                      {item.espresso_shots} {item.espresso_shots === 1 ? "shot" : "shots"}
                     </p>
                     {item.notes && (
                       <p className="text-xs text-[#C89B5B] mt-1 italic">&ldquo;{item.notes}&rdquo;</p>
@@ -232,18 +230,13 @@ export function BagDrawer() {
             </div>
 
             <div className="space-y-1.5 text-xs border-t border-[#2A1F18] pt-3 font-mono">
-              <div className="flex justify-between text-[#9C8B7B]">
-                <span>Subtotal</span>
-                <span>{formatPrice(subtotalCents)}</span>
+              <div className="flex justify-between text-sm font-semibold text-[#F4ECE2]">
+                <span>Order Total</span>
+                <span className="text-[#DFB87C]">{formatPrice(subtotalCents)}</span>
               </div>
-              <div className="flex justify-between text-[#9C8B7B]">
-                <span>Est. Tax</span>
-                <span>{formatPrice(taxCents)}</span>
-              </div>
-              <div className="flex justify-between text-sm font-semibold text-[#F4ECE2] pt-1.5 border-t border-[#2A1F18]">
-                <span>Total</span>
-                <span className="text-[#DFB87C]">{formatPrice(grandTotalCents)}</span>
-              </div>
+              <p className="font-sans text-[11px] text-[#8E7D6D]">
+                Pay at pickup counter when your drink is called.
+              </p>
             </div>
 
             <button

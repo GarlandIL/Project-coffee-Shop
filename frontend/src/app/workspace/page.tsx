@@ -10,6 +10,7 @@ import {
   BarChart3,
   BookOpen,
   CheckCircle2,
+  ChevronDown,
   ClipboardList,
   Clock,
   Coffee,
@@ -41,6 +42,11 @@ export default function StaffWorkspacePage() {
   const [nowMs, setNowMs] = useState(() => Date.now());
   const [studioOpen, setStudioOpen] = useState(false);
   const [editingDrink, setEditingDrink] = useState<Drink | null>(null);
+  const [expandedRecipes, setExpandedRecipes] = useState<Record<number, boolean>>({});
+
+  const toggleRecipe = (orderId: number) => {
+    setExpandedRecipes((prev) => ({ ...prev, [orderId]: !prev[orderId] }));
+  };
 
   useEffect(() => {
     const interval = setInterval(() => setNowMs(Date.now()), 1000);
@@ -93,7 +99,7 @@ export default function StaffWorkspacePage() {
       toast.error(err.message || "Failed to update ticket");
     },
     onSuccess: (updated) => {
-      toast.success(`${updated.order_code} → ${STATUS_LABELS[updated.status]}`);
+      toast.success(`${updated.order_code}: ${STATUS_LABELS[updated.status]}`);
       void queryClient.invalidateQueries({ queryKey: ["analytics"] });
     },
     onSettled: () => {
@@ -160,30 +166,27 @@ export default function StaffWorkspacePage() {
   const maxTopCount = Math.max(1, ...(analytics?.top_drinks.map((d) => d.order_count) ?? [1]));
 
   return (
-    <div className="min-h-screen bg-[#11100E] text-[#F4EFE6] flex flex-col lg:flex-row">
-      <aside className="lg:w-64 shrink-0 border-b lg:border-b-0 lg:border-r border-[#26221E] bg-[#161412] flex flex-col justify-between">
+    <div className="min-h-screen bg-[#120D0A] text-[#F4ECE2] flex flex-col lg:flex-row">
+      <aside className="lg:w-64 lg:sticky lg:top-0 lg:h-screen lg:overflow-y-auto shrink-0 border-b lg:border-b-0 lg:border-r border-[#2A1F18] bg-[#16100C] flex flex-col justify-between">
         <div>
-          <div className="px-6 py-5 border-b border-[#26221E] flex items-center justify-between">
+          <div className="px-6 py-5 border-b border-[#2A1F18] flex items-center justify-between">
             <div>
               <span className="font-serif text-lg font-semibold tracking-tight block">
                 RoastCraft
               </span>
-              <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-[#C89B6E]">
+              <span className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#C89B5B]">
                 Bar Operations
               </span>
             </div>
             <span className="h-2 w-2 rounded-full bg-emerald-500" title="Live connected" />
           </div>
 
-          <div className="px-6 py-4 border-b border-[#26221E] bg-[#13110F]">
-            <p className="text-sm font-medium text-[#F4EFE6]">{user.full_name}</p>
-            <p className="font-mono text-[10px] text-[#8E8479] truncate">{user.email}</p>
+          <div className="px-6 py-4 border-b border-[#2A1F18] bg-[#140F0C]">
+            <p className="text-sm font-medium text-[#F4ECE2]">{user.full_name}</p>
+            <p className="font-mono text-[10px] text-[#8E7D6D] truncate">{user.email}</p>
             <div className="mt-2 flex items-center gap-2">
-              <span className="font-mono text-[10px] uppercase tracking-wider px-2 py-0.5 border border-[#C89B6E]/50 text-[#C89B6E]">
+              <span className="rounded-md text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 border border-[#C89B5B]/45 bg-[#241B15] text-[#DFB87C]">
                 {user.role}
-              </span>
-              <span className="font-mono text-[10px] text-[#7D746A]">
-                {user.permissions.length} scopes
               </span>
             </div>
           </div>
@@ -193,17 +196,17 @@ export default function StaffWorkspacePage() {
               type="button"
               onClick={() => setActiveTab("kds")}
               className={cn(
-                "w-full flex items-center justify-between px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
+                "w-full rounded-lg flex items-center justify-between px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
                 activeTab === "kds"
-                  ? "bg-[#24201C] text-[#F4EFE6] border-l-2 border-[#C89B6E]"
-                  : "text-[#9A9085] hover:text-[#F4EFE6] hover:bg-[#1C1916]"
+                  ? "bg-[#241B15] text-[#F4ECE2] border border-[#3B2D23]"
+                  : "text-[#9C8B7B] hover:text-[#F4ECE2] hover:bg-[#1D1510]"
               )}
             >
               <span className="flex items-center gap-2.5">
-                <ClipboardList className="h-4 w-4" />
+                <ClipboardList className="h-4 w-4 text-[#C89B5B]" />
                 Bar Display (KDS)
               </span>
-              <span className="font-mono text-[10px] bg-[#C89B6E] text-[#11100E] px-1.5 py-0.5 font-semibold">
+              <span className="rounded-sm font-mono text-[10px] bg-[#C89B5B] text-[#120D0A] px-1.5 py-0.5 font-semibold">
                 {activeOrdersCount}
               </span>
             </button>
@@ -212,13 +215,13 @@ export default function StaffWorkspacePage() {
               type="button"
               onClick={() => setActiveTab("recipes")}
               className={cn(
-                "w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
+                "w-full rounded-lg flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
                 activeTab === "recipes"
-                  ? "bg-[#24201C] text-[#F4EFE6] border-l-2 border-[#C89B6E]"
-                  : "text-[#9A9085] hover:text-[#F4EFE6] hover:bg-[#1C1916]"
+                  ? "bg-[#241B15] text-[#F4ECE2] border border-[#3B2D23]"
+                  : "text-[#9C8B7B] hover:text-[#F4ECE2] hover:bg-[#1D1510]"
               )}
             >
-              <BookOpen className="h-4 w-4" />
+              <BookOpen className="h-4 w-4 text-[#C89B5B]" />
               House Recipe Book
             </button>
 
@@ -227,13 +230,13 @@ export default function StaffWorkspacePage() {
                 type="button"
                 onClick={() => setActiveTab("catalog")}
                 className={cn(
-                  "w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
+                  "w-full rounded-lg flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
                   activeTab === "catalog"
-                    ? "bg-[#24201C] text-[#F4EFE6] border-l-2 border-[#C89B6E]"
-                    : "text-[#9A9085] hover:text-[#F4EFE6] hover:bg-[#1C1916]"
+                    ? "bg-[#241B15] text-[#F4ECE2] border border-[#3B2D23]"
+                    : "text-[#9C8B7B] hover:text-[#F4ECE2] hover:bg-[#1D1510]"
                 )}
               >
-                <Sliders className="h-4 w-4" />
+                <Sliders className="h-4 w-4 text-[#C89B5B]" />
                 Menu Studio
               </button>
             )}
@@ -243,23 +246,23 @@ export default function StaffWorkspacePage() {
                 type="button"
                 onClick={() => setActiveTab("analytics")}
                 className={cn(
-                  "w-full flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
+                  "w-full rounded-lg flex items-center gap-2.5 px-3 py-2.5 text-xs font-medium transition-colors cursor-pointer",
                   activeTab === "analytics"
-                    ? "bg-[#24201C] text-[#F4EFE6] border-l-2 border-[#C89B6E]"
-                    : "text-[#9A9085] hover:text-[#F4EFE6] hover:bg-[#1C1916]"
+                    ? "bg-[#241B15] text-[#F4ECE2] border border-[#3B2D23]"
+                    : "text-[#9C8B7B] hover:text-[#F4ECE2] hover:bg-[#1D1510]"
                 )}
               >
-                <BarChart3 className="h-4 w-4" />
+                <BarChart3 className="h-4 w-4 text-[#C89B5B]" />
                 Sales &amp; Analytics
               </button>
             )}
           </nav>
         </div>
 
-        <div className="p-4 border-t border-[#26221E] space-y-2">
+        <div className="p-4 border-t border-[#2A1F18] space-y-1.5">
           <Link
             href="/"
-            className="flex items-center gap-2 px-3 py-2 text-xs text-[#9A9085] hover:text-[#F4EFE6] transition-colors"
+            className="flex items-center gap-2 rounded-lg px-3 py-2 text-xs text-[#9C8B7B] hover:bg-[#1D1510] hover:text-[#F4ECE2] transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             Storefront View
@@ -270,7 +273,7 @@ export default function StaffWorkspacePage() {
               logout();
               router.push("/");
             }}
-            className="w-full flex items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+            className="w-full rounded-lg flex items-center gap-2 px-3 py-2 text-xs text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
           >
             <LogOut className="h-3.5 w-3.5" />
             Sign Out
@@ -290,17 +293,17 @@ export default function StaffWorkspacePage() {
               </div>
 
               <div className="flex items-center gap-3">
-                <div className="inline-flex border border-[#2B2722] bg-[#161412]">
+                <div className="inline-flex rounded-lg border border-[#2E221B] bg-[#18120E] p-0.5">
                   {(["active", "completed", "all"] as const).map((f) => (
                     <button
                       key={f}
                       type="button"
                       onClick={() => setKdsFilter(f)}
                       className={cn(
-                        "px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider cursor-pointer",
+                        "rounded-md px-3 py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer",
                         kdsFilter === f
-                          ? "bg-[#F4EFE6] text-[#11100E] font-semibold"
-                          : "text-[#9A9085] hover:text-[#F4EFE6]"
+                          ? "bg-[#C89B5B] text-[#120D0A] font-semibold"
+                          : "text-[#9C8B7B] hover:text-[#F4ECE2]"
                       )}
                     >
                       {f}
@@ -310,9 +313,9 @@ export default function StaffWorkspacePage() {
                 <button
                   type="button"
                   onClick={() => void refetchOrders()}
-                  className="inline-flex items-center gap-1.5 border border-[#2B2722] bg-[#161412] px-3 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[#B8AFA3] hover:text-[#F4EFE6] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#2E221B] bg-[#18120E] px-3 py-1.5 text-xs font-medium text-[#B5A494] hover:border-[#C89B5B]/60 hover:text-[#F4ECE2] cursor-pointer"
                 >
-                  <RefreshCw className={cn("h-3 w-3", ordersFetching && "animate-spin")} />
+                  <RefreshCw className={cn("h-3.5 w-3.5", ordersFetching && "animate-spin")} />
                   Sync
                 </button>
               </div>
@@ -344,104 +347,114 @@ export default function StaffWorkspacePage() {
                           ? { status: "completed" as OrderStatus, label: "Mark Picked Up" }
                           : null;
 
-                  const isUrgent = order.status === "pending";
+                  const isPending = order.status === "pending";
+                  const statusDotClass =
+                    order.status === "pending"
+                      ? "bg-amber-400"
+                      : order.status === "preparing"
+                        ? "bg-sky-400"
+                        : order.status === "ready"
+                          ? "bg-emerald-400"
+                          : "bg-[#6E5F52]";
+
+                  const milkLabel =
+                    order.milk === "none"
+                      ? "No milk"
+                      : `${order.milk.charAt(0).toUpperCase()}${order.milk.slice(1)} milk`;
+                  const isCustomMilk = order.milk === "oat" || order.milk === "almond";
+                  const isCustomShots = order.espresso_shots !== 2;
 
                   return (
                     <article
                       key={order.id}
                       className={cn(
-                        "border bg-[#161412] flex flex-col justify-between",
-                        isUrgent ? "border-[#C89B6E]/70" : "border-[#2B2722]"
+                        "relative flex flex-col rounded-xl border bg-[#1B1410]",
+                        isPending ? "border-[#C89B5B]/70" : "border-[#2D211A]"
                       )}
                     >
-                      <div>
-                        <div className="flex items-center justify-between px-4 py-3 border-b border-[#26221E] bg-[#1C1916]">
-                          <div className="flex items-center gap-2 font-mono text-xs">
-                            <span className="font-semibold text-[#F4EFE6]">{order.order_code}</span>
-                            <span
-                              className={cn(
-                                "text-[10px] uppercase tracking-wider px-2 py-0.5 border",
-                                order.status === "pending" &&
-                                  "border-amber-400/40 text-amber-300 bg-amber-500/10",
-                                order.status === "preparing" &&
-                                  "border-sky-400/40 text-sky-300 bg-sky-500/10",
-                                order.status === "ready" &&
-                                  "border-emerald-400/40 text-emerald-300 bg-emerald-500/10",
-                                (order.status === "completed" || order.status === "cancelled") &&
-                                  "border-[#3A352F] text-[#9A9085]"
-                              )}
-                            >
-                              {STATUS_LABELS[order.status]}
+                      <div className="flex items-center justify-between px-5 pt-4 pb-3 border-b border-[#261C16]">
+                        <div className="flex items-center gap-2.5 text-xs">
+                          <span className="font-mono font-semibold text-[#F4ECE2]">
+                            {order.order_code}
+                          </span>
+                          <span className="inline-flex items-center gap-1.5 text-[11px] text-[#B5A494]">
+                            <span className={cn("h-1.5 w-1.5 rounded-full", statusDotClass)} />
+                            {STATUS_LABELS[order.status]}
+                          </span>
+                        </div>
+                        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-[#9C8B7B]">
+                          <Clock className="h-3 w-3 text-[#C89B5B]" />
+                          {formatElapsedTimer(order.created_at, nowMs)}
+                        </span>
+                      </div>
+
+                      <div className="flex-1 px-5 py-4 space-y-3.5">
+                        <div>
+                          <h2 className="font-serif text-[22px] font-medium text-[#F4ECE2] leading-snug">
+                            <span className="font-mono text-base text-[#DFB87C] mr-1.5">
+                              {order.quantity}x
                             </span>
-                          </div>
-                          <span className="inline-flex items-center gap-1 font-mono text-xs text-[#C89B6E]">
-                            <Clock className="h-3 w-3" />
-                            {formatElapsedTimer(order.created_at, nowMs)}
+                            {order.drink_title}
+                          </h2>
+                          <p className="text-xs text-[#9C8B7B] mt-1">{order.customer_name}</p>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#B5A494]">
+                          <span className="capitalize">{order.size}</span>
+                          <span className="text-[#4B3A2E]">/</span>
+                          <span className="capitalize">{order.temperature}</span>
+                          <span className="text-[#4B3A2E]">/</span>
+                          <span className={cn(isCustomMilk && "text-[#DFB87C] font-medium")}>
+                            {milkLabel}
+                          </span>
+                          <span className="text-[#4B3A2E]">/</span>
+                          <span className={cn(isCustomShots && "text-[#DFB87C] font-medium")}>
+                            {order.espresso_shots} {order.espresso_shots === 1 ? "shot" : "shots"}
                           </span>
                         </div>
 
-                        <div className="p-4 space-y-4">
-                          <div>
-                            <h2 className="font-serif text-xl font-medium text-[#F4EFE6]">
-                              {order.quantity} × {order.drink_title}
-                            </h2>
-                            <p className="text-xs text-[#9A9085] mt-0.5">
-                              Guest: <strong className="text-[#E5DCCF]">{order.customer_name}</strong>
-                            </p>
-                          </div>
+                        {order.notes && (
+                          <p className="text-xs text-[#CBBBA9] leading-relaxed">
+                            <span className="text-[#8E7D6D] mr-1.5">Note:</span>
+                            {order.notes}
+                          </p>
+                        )}
+                      </div>
 
-                          <div className="grid grid-cols-4 gap-1.5 font-mono text-[10px] uppercase text-center">
-                            <div className="border border-[#2B2722] bg-[#11100E] py-1.5">
-                              <span className="block text-[#7D746A]">Size</span>
-                              <span className="text-[#F4EFE6]">{order.size}</span>
-                            </div>
-                            <div className="border border-[#2B2722] bg-[#11100E] py-1.5">
-                              <span className="block text-[#7D746A]">Temp</span>
-                              <span className="text-[#F4EFE6]">{order.temperature}</span>
-                            </div>
-                            <div className="border border-[#2B2722] bg-[#11100E] py-1.5">
-                              <span className="block text-[#7D746A]">Milk</span>
-                              <span className="text-[#F4EFE6]">{order.milk}</span>
-                            </div>
-                            <div className="border border-[#2B2722] bg-[#11100E] py-1.5">
-                              <span className="block text-[#7D746A]">Shots</span>
-                              <span className="text-[#F4EFE6]">{order.espresso_shots}</span>
-                            </div>
-                          </div>
-
-                          <div className="border border-[#26221E] bg-[#11100E] p-3 space-y-1.5">
-                            <p className="font-mono text-[9px] uppercase tracking-[0.18em] text-[#7D746A]">
-                              Build Order (Bottom → Top)
-                            </p>
+                      <div className="relative border-t border-[#261C16]">
+                        <button
+                          type="button"
+                          onClick={() => toggleRecipe(order.id)}
+                          aria-expanded={Boolean(expandedRecipes[order.id])}
+                          className="w-full flex items-center justify-between px-5 py-2.5 text-xs text-[#9C8B7B] hover:text-[#F4ECE2] transition-colors cursor-pointer"
+                        >
+                          <span>Recipe ({order.custom_recipe.length})</span>
+                          <ChevronDown
+                            className={cn(
+                              "h-3.5 w-3.5 transition-transform duration-200",
+                              expandedRecipes[order.id] && "rotate-180"
+                            )}
+                          />
+                        </button>
+                        {expandedRecipes[order.id] && (
+                          <div className="absolute left-4 right-4 top-full z-20 mt-1 rounded-xl border border-[#3A2C22] bg-[#140F0C] p-4 shadow-2xl space-y-2">
                             {order.custom_recipe.map((layer, idx) => (
                               <div
                                 key={idx}
                                 className="flex items-center justify-between text-xs"
                               >
-                                <span className="flex items-center gap-2 text-[#D4CBC0]">
-                                  <span
-                                    className="h-2.5 w-2.5 border border-white/20 shrink-0"
-                                    style={{ backgroundColor: layer.color }}
-                                  />
-                                  {layer.name}
-                                </span>
-                                <span className="font-mono text-[11px] text-[#9A9085]">
+                                <span className="text-[#D8C9B8]">{layer.name}</span>
+                                <span className="font-mono text-[11px] text-[#8E7D6D]">
                                   {layer.parts} pt
                                 </span>
                               </div>
                             ))}
                           </div>
-
-                          {order.notes && (
-                            <p className="border-l-2 border-[#C89B6E] bg-[#1D1915] px-3 py-2 text-xs text-[#E8D5BE]">
-                              {order.notes}
-                            </p>
-                          )}
-                        </div>
+                        )}
                       </div>
 
                       {canUpdateOrders && nextAction && (
-                        <div className="px-4 pb-4 flex items-center gap-2">
+                        <div className="px-5 pb-4 pt-2 flex items-center gap-2">
                           <button
                             type="button"
                             onClick={() =>
@@ -450,10 +463,10 @@ export default function StaffWorkspacePage() {
                                 nextStatus: nextAction.status,
                               })
                             }
-                            className="flex-1 h-10 bg-[#F4EFE6] text-[#11100E] font-mono text-[11px] uppercase tracking-[0.16em] font-semibold hover:bg-[#E5DCCF] transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
+                            className="flex-1 h-10 rounded-lg bg-[#C89B5B] text-[#120D0A] text-xs font-semibold hover:bg-[#DFB87C] transition-colors cursor-pointer inline-flex items-center justify-center gap-2"
                           >
                             {nextAction.status === "completed" ? (
-                              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-700" />
+                              <CheckCircle2 className="h-3.5 w-3.5 text-[#120D0A]" />
                             ) : (
                               <ArrowRight className="h-3.5 w-3.5" />
                             )}
@@ -469,7 +482,7 @@ export default function StaffWorkspacePage() {
                                   nextStatus: "cancelled",
                                 })
                               }
-                              className="h-10 px-3 border border-[#2B2722] text-[#8E8479] hover:border-rose-500/50 hover:text-rose-400 cursor-pointer"
+                              className="h-10 px-3 rounded-lg border border-[#2E221B] text-[#8E7D6D] hover:border-rose-500/50 hover:text-rose-400 cursor-pointer"
                             >
                               <XCircle className="h-4 w-4" />
                             </button>
