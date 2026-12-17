@@ -1,35 +1,52 @@
-# Coffee Shop Full Stack
+# RoastCraft Reserve
 
-## Full Stack Nano - IAM Final Project
+Full-stack specialty coffee storefront and bar operations platform built with **Next.js (App Router), TypeScript, Tailwind CSS**, and **FastAPI, SQLAlchemy 2, Pydantic v2**, secured with **JWT Role-Based Access Control (RBAC)** and optional **Auth0 RS256 SSO**.
 
-Udacity has decided to open a new digitally enabled cafe for students to order drinks, socialize, and study hard. But they need help setting up their menu experience.
+## Overview
 
-You have been called on to demonstrate your newly learned skills to create a full stack drink menu application. The application must:
+RoastCraft separates customer ordering from staff operations across one shared REST API:
 
-1. Display graphics representing the ratios of ingredients in each drink.
-2. Allow public users to view drink names and graphics.
-3. Allow the shop baristas to see the recipe information.
-4. Allow the shop managers to create new drinks and edit existing drinks.
+1. **Storefront (`/`, `/track`, `/login`)**:
+   - Full-bleed dark-roast storefront with URL-synced menu filters (`?category=&temp=`) and `Cmd/Ctrl + K` quick search.
+   - **Brew Sheet (`DrinkDrawer`)**: Switch between photography and a live **Pour Ratio Breakdown** (`mL` and `%` layers that update as you change espresso shots), plus 4-axis flavor profiles and cup, milk, and shot modifiers.
+   - **Order Bag (`BagDrawer`) & Live Tracker (`/track`)**: Multi-item checkout generating ticket codes (`RC-XXXX`) with auto-polling bar status.
+2. **Staff Workspace (`/workspace`)**:
+   - **Bar Display (KDS)**: Live elapsed-time counters, full ingredient build lists, and optimistic status updates (`Received`, `Crafting`, `Ready`, `Completed`).
+   - **House Recipe Book**: Full ingredient ratios unlocked for authenticated baristas and managers.
+   - **Menu Studio**: Recipe workbench with React Hook Form, Zod validation, studio photo presets, and flavor sliders.
+   - **Sales & Bar Performance**: Revenue totals, active tickets, top drinks, and order pipeline breakdown.
 
-## Tasks
+## Seeded Accounts
 
-There are `@TODO` comments throughout the project. We recommend tackling the sections in order. Start by reading the READMEs in:
+Sign in at `/login` (`POST /api/auth/login`) to authenticate with a signed JWT:
 
-1. [`./backend/`](./backend/README.md)
-2. [`./frontend/`](./frontend/README.md)
+| Role | Email | Password | Access |
+| :--- | :--- | :--- | :--- |
+| **Manager** | `manager@roastcraft.co` | `RoastManager!2026` | Full menu CRUD, recipes, KDS, analytics |
+| **Barista** | `barista@roastcraft.co` | `RoastBarista!2026` | Full recipes, Bar Display (KDS) |
+| **Customer** | `guest@roastcraft.co` | `RoastGuest!2026` | Checkout and order tracking (`403` on staff routes) |
 
-## About the Stack
+## Quick Start
 
-We started the full stack application for you. It is designed with some key functional areas:
+### Docker Compose
+```bash
+docker compose up --build
+```
 
-### Backend
+### Local Development
 
-The `./backend` directory contains a partially completed Flask server with a pre-written SQLAlchemy module to simplify your data needs. You will need to complete the required endpoints, configure, and integrate Auth0 for authentication.
+**Backend (`http://127.0.0.1:8000`, Swagger at `/docs`)**
+```bash
+cd backend
+.\venv\Scripts\python.exe -m uvicorn app.main:app --reload --port 8000
+```
 
-[View the README.md within ./backend for more details.](./backend/README.md)
+**Frontend (`http://localhost:3000`)**
+```bash
+cd frontend
+npm.cmd run dev
+```
 
-### Frontend
-
-The `./frontend` directory contains a complete Ionic frontend to consume the data from the Flask server. You will only need to update the environment variables found within (./frontend/src/environment/environment.ts) to reflect the Auth0 configuration details set up for the backend app.
-
-[View the README.md within ./frontend for more details.](./frontend/README.md)
+## Tests & Checks
+- **Backend**: `cd backend && pytest -v`
+- **Frontend**: `cd frontend && npm run typecheck && npm run lint && npm test && npm run build`
